@@ -1,3 +1,6 @@
+/* Figma content padding = space/inset/xl, like the other screens */
+.screen.create-trade-screen { padding-inline: var(--space-inset-xl); }
+
 .create-trade {
   flex: 1;
   display: flex;
@@ -11,7 +14,7 @@
   gap: var(--space-stack-md);
   min-inline-size: 0;
   margin: 0;
-  padding: var(--space-inset-lg) var(--space-inset-xl) var(--space-inset-xl);
+  padding: 0;
   border: 0;
 }
 
@@ -110,7 +113,9 @@
 .create-trade__details summary svg { width: var(--size-icon-md); height: var(--size-icon-md); flex-shrink: 0; color: var(--color-icon-subtle); }
 .create-trade__details summary svg:last-child { color: var(--color-icon-accent); }
 .create-trade__details[open] summary svg:last-child { rotate: 45deg; }
-.create-trade__details .field { margin-top: var(--space-stack-sm); }
+.create-trade__details[open] summary { margin-bottom: var(--space-stack-md); }
+.create-trade__details .field { margin-top: var(--space-stack-md); }
+.create-trade__details .field > .text-label:not(:first-child) { margin-top: var(--space-stack-xs); }
 .create-trade__details textarea { height: auto; padding-block: var(--space-inset-sm); }
 .create-trade__details input[type='file'] { height: auto; padding: var(--space-inset-sm); }
 
@@ -162,6 +167,17 @@
 .create-trade__options legend {
   padding: 0;
   margin-bottom: var(--space-stack-xs);
+}
+
+.create-trade__options .create-trade__chips {
+  gap: var(--space-stack-md);
+  margin-top: var(--space-stack-xs);
+}
+
+.create-trade__options label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline-xs);
 }
 
 .create-trade__chips--selected button {
