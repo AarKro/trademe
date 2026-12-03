@@ -340,170 +340,172 @@ export function CreateTrade({ initialTrade, address }: { initialTrade?: Trade; a
   const addressRequired = !editing || Boolean(address) || initialTrade?.is_remote || !initialTrade?.location
 
   return (
-    <main className="screen screen--with-action-bar">
+    <>
       <AppBar back={editing} title={editing ? "Trade bearbeiten" : "Trade erstellen"} />
-      <form ref={form} className="create-trade" onSubmit={publish} noValidate>
-        <fieldset className="create-trade__fields" aria-label={editing ? "Trade bearbeiten" : "Trade erstellen"} disabled={busy || addressPending}>
-          {errorCount > 0 && (
-            <div className="create-trade__banner" role="alert">
-              <CircleAlert aria-hidden />
-              <div>
-                <p className="text-body-strong">Prüfe deine Angaben</p>
-                <p className="text-body">Die Hinweise bei den Feldern zeigen dir, was du ändern kannst.</p>
+        <main className="screen screen--with-action-bar create-trade-screen">
+        <form ref={form} className="create-trade" onSubmit={publish} noValidate>
+          <fieldset className="create-trade__fields" aria-label={editing ? "Trade bearbeiten" : "Trade erstellen"} disabled={busy || addressPending}>
+            {errorCount > 0 && (
+              <div className="create-trade__banner" role="alert">
+                <CircleAlert aria-hidden />
+                <div>
+                  <p className="text-body-strong">Prüfe deine Angaben</p>
+                  <p className="text-body">Die Hinweise bei den Feldern zeigen dir, was du ändern kannst.</p>
+                </div>
               </div>
+            )}
+            <div className="create-trade__chips" role="group" aria-label="Kategorie">
+              {categories.slice(0, more ? categories.length : 3).map((option) => (
+                <button type="button" className="text-label" key={option} aria-pressed={category === option} onClick={() => setCategory(option)}>{categoryLabels[option] ?? option}</button>
+              ))}
+              <button type="button" className="text-label" aria-expanded={more} onClick={() => setMore(!more)}>{more ? 'Weniger' : 'Mehr …'}</button>
             </div>
-          )}
-          <div className="create-trade__chips" role="group" aria-label="Kategorie">
-            {categories.slice(0, more ? categories.length : 3).map((option) => (
-              <button type="button" className="text-label" key={option} aria-pressed={category === option} onClick={() => setCategory(option)}>{categoryLabels[option] ?? option}</button>
-            ))}
-            <button type="button" className="text-label" aria-expanded={more} onClick={() => setMore(!more)}>{more ? 'Weniger' : 'Mehr …'}</button>
-          </div>
-          <Field id="title" label="Was brauchst du? *" error={errors.title}>
-            <input {...fieldProps('title', errors)} required defaultValue={initialTrade?.title} placeholder="Z. B. Deckenlampe im Wohnzimmer montieren" />
-          </Field>
-          <section className="create-trade__schedule" aria-labelledby="trade-schedule-title">
-            <h2 className="text-body-strong" id="trade-schedule-title">Wann soll die Hilfe stattfinden?</h2>
-            <Segmented label="Terminart" value={span ? 'span' : 'from'}
-              options={[{ value: 'from', label: 'Ab Zeitpunkt' }, { value: 'span', label: 'Zeitspanne' }]}
-              onChange={(value) => setSpan(value === 'span')} />
-            <div className="create-trade__date-card">
-              <Field id="when" label={span ? 'Startdatum *' : 'Datum *'} error={errors.when}>
-                <div className="create-trade__date-input">
-                  <CalendarDays aria-hidden />
-                  <input {...fieldProps('when', errors)} type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} required />
-                </div>
-              </Field>
-              <button className="create-trade__time-button text-label" id="start-time" type="button" aria-haspopup="dialog"
-                aria-describedby={errors['start-time'] ? 'start-time-error' : undefined} onClick={() => setTimeField('when')}>
-                <Clock aria-hidden /> {fromTime ? fromTime + ' Uhr' : span ? 'Uhrzeit hinzufügen (optional)' : 'Uhrzeit wählen *'}
-              </button>
-              {errors['start-time'] && <p className="create-trade__error text-body" id="start-time-error">{errors['start-time']}</p>}
-            </div>
-            {span && <div className="create-trade__date-card">
-              <Field id="until" label="Enddatum *" error={errors.until}>
-                <div className="create-trade__date-input">
-                  <CalendarDays aria-hidden />
-                  <input {...fieldProps('until', errors)} type="date" value={untilDate} onChange={(event) => setUntilDate(event.target.value)} required />
-                </div>
-              </Field>
-              <button className="create-trade__time-button text-label" type="button" aria-haspopup="dialog" onClick={() => setTimeField('until')}>
-                <Clock aria-hidden /> {untilTime ? untilTime + ' Uhr' : 'Uhrzeit hinzufügen (optional)'}
-              </button>
-            </div>}
-          </section>
-          <div className="field">
-            <div className="create-trade__location-options text-body">
-              <label><input type="checkbox" checked={remote} onChange={(event) => {
-                setRemote(event.target.checked)
-                setErrors(({ street: _street, zip: _zip, city: _city, ...rest }) => rest)
-              }} /> Remote / von überall möglich</label>
-              {!remote && <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>}
-            </div>
-            <p className="text-body">Wähle Remote, wenn die helfende Person dafür nicht vor Ort sein muss.</p>
-          </div>
-          {!remote && <div className="field">
-            <p className="text-body">PLZ und Ort erscheinen auf der Karte. Die Strasse sieht die helfende Person erst nach der Zahlung oder nach der Vergabe bei Barzahlung.</p>
-            {!addressRequired && <p className="text-body">Bisheriger Ort auf der Karte: {initialTrade?.location}. Du kannst eine genaue Adresse ergänzen.</p>}
-            <Field id="street" label={addressRequired ? "Strasse und Hausnummer *" : "Strasse und Hausnummer"} error={errors.street}>
-              <input {...fieldProps('street', errors)} autoComplete="street-address" required={addressRequired} defaultValue={address?.street} />
+            <Field id="title" label="Was brauchst du? *" error={errors.title}>
+              <input {...fieldProps('title', errors)} required defaultValue={initialTrade?.title} placeholder="Z. B. Deckenlampe im Wohnzimmer montieren" />
             </Field>
-            <div className="create-trade__row">
-              <Field id="zip" label={addressRequired ? "PLZ *" : "PLZ"} error={errors.zip}>
-                <input {...fieldProps('zip', errors)} autoComplete="postal-code" required={addressRequired} defaultValue={address?.zip} />
-              </Field>
-              <Field id="city" label={addressRequired ? "Ort *" : "Ort"} error={errors.city}>
-                <input {...fieldProps('city', errors)} autoComplete="address-level2" required={addressRequired} defaultValue={address?.city} />
-              </Field>
-            </div>
-          </div>}
-          <Field id="budget" label="Budget *" error={errors.budget}>
-            <input {...fieldProps('budget', errors)} required inputMode="decimal" defaultValue={initialTrade?.budget_chf} placeholder="CHF" />
-          </Field>
-          <details className="create-trade__details">
-            <summary>
-              <span className="text-body-strong">Weitere Angaben (optional)</span>
-              <Plus aria-hidden />
-            </summary>
-            <fieldset className="create-trade__options" disabled={selectedMethods === null}>
-              <legend className="text-label">Akzeptierte Zahlungsarten</legend>
-              <p className="text-caption text-secondary">Vorauswahl aus deinem Profil. Für diesen Trade kannst du sie anpassen.</p>
-              <div className="create-trade__chips">
-                {paymentOptions.map(({ value, label }, index) => (
-                  <label className="text-body" key={value}>
-                    <input
-                      id={index === 0 ? 'payment' : undefined}
-                      type="checkbox"
-                      name="payment"
-                      value={value}
-                      checked={selectedMethods?.includes(value) ?? false}
-                      onChange={(event) => setSelectedMethods((current) => event.target.checked
-                        ? [...(current ?? []), value]
-                        : (current ?? []).filter((method) => method !== value))}
-                    /> {label}
-                  </label>
-                ))}
+            <section className="create-trade__schedule" aria-labelledby="trade-schedule-title">
+              <h2 className="text-body-strong" id="trade-schedule-title">Wann soll die Hilfe stattfinden?</h2>
+              <Segmented label="Terminart" value={span ? 'span' : 'from'}
+                options={[{ value: 'from', label: 'Ab Zeitpunkt' }, { value: 'span', label: 'Zeitspanne' }]}
+                onChange={(value) => setSpan(value === 'span')} />
+              <div className="create-trade__date-card">
+                <Field id="when" label={span ? 'Startdatum *' : 'Datum *'} error={errors.when}>
+                  <div className="create-trade__date-input">
+                    <CalendarDays aria-hidden />
+                    <input {...fieldProps('when', errors)} type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} required />
+                  </div>
+                </Field>
+                <button className="create-trade__time-button text-label" id="start-time" type="button" aria-haspopup="dialog"
+                  aria-describedby={errors['start-time'] ? 'start-time-error' : undefined} onClick={() => setTimeField('when')}>
+                  <Clock aria-hidden /> {fromTime ? fromTime + ' Uhr' : span ? 'Uhrzeit hinzufügen (optional)' : 'Uhrzeit wählen *'}
+                </button>
+                {errors['start-time'] && <p className="create-trade__error text-body" id="start-time-error">{errors['start-time']}</p>}
               </div>
-              {errors.payment && <p className="create-trade__error text-body">{errors.payment}</p>}
-            </fieldset>
+              {span && <div className="create-trade__date-card">
+                <Field id="until" label="Enddatum *" error={errors.until}>
+                  <div className="create-trade__date-input">
+                    <CalendarDays aria-hidden />
+                    <input {...fieldProps('until', errors)} type="date" value={untilDate} onChange={(event) => setUntilDate(event.target.value)} required />
+                  </div>
+                </Field>
+                <button className="create-trade__time-button text-label" type="button" aria-haspopup="dialog" onClick={() => setTimeField('until')}>
+                  <Clock aria-hidden /> {untilTime ? untilTime + ' Uhr' : 'Uhrzeit hinzufügen (optional)'}
+                </button>
+              </div>}
+            </section>
             <div className="field">
-              <label className="text-label" htmlFor="trade-tag">Stichwörter</label>
-              <div className="create-trade__row">
-                <input id="trade-tag" className="input text-body" value={tag} maxLength={40} placeholder="Z. B. IKEA" onChange={(event) => setTag(event.target.value)} onKeyDown={(event) => {
-                  if (event.key === 'Enter') {
-                    event.preventDefault()
-                    addTag(tag)
-                  }
-                }} />
-                <Button type="button" variant="secondary" disabled={!tag.trim()} onClick={() => addTag(tag)}>Hinzufügen</Button>
+              <div className="create-trade__location-options text-body">
+                <label><input type="checkbox" checked={remote} onChange={(event) => {
+                  setRemote(event.target.checked)
+                  setErrors(({ street: _street, zip: _zip, city: _city, ...rest }) => rest)
+                }} /> Remote / von überall möglich</label>
+                {!remote && <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>}
               </div>
-              {tags.length > 0 && <>
-                <p className="text-label" id="selected-tags">Ausgewählt</p>
-                <div className="create-trade__chips create-trade__chips--selected" role="group" aria-labelledby="selected-tags">
-                  {tags.map((value) => <button key={value} className="text-label" type="button" aria-label={value + ' entfernen'} onClick={() => setTags(tags.filter((item) => item !== value))}>{value} ×</button>)}
-                </div>
-              </>}
-              {availableSuggestions.length > 0 && <>
-                <p className="text-label" id="suggested-tags">Vorschläge</p>
-                <div className="create-trade__chips create-trade__chips--suggested" role="group" aria-labelledby="suggested-tags">
-                  {availableSuggestions.map((value) => (
-                    <button className="text-label" key={value} type="button" onClick={() => addTag(value)}>+ {value}</button>
+              <p className="text-body">Wähle Remote, wenn die helfende Person dafür nicht vor Ort sein muss.</p>
+            </div>
+            {!remote && <div className="field">
+              <p className="text-body">PLZ und Ort erscheinen auf der Karte. Die Strasse sieht die helfende Person erst nach der Zahlung oder nach der Vergabe bei Barzahlung.</p>
+              {!addressRequired && <p className="text-body">Bisheriger Ort auf der Karte: {initialTrade?.location}. Du kannst eine genaue Adresse ergänzen.</p>}
+              <Field id="street" label={addressRequired ? "Strasse und Hausnummer *" : "Strasse und Hausnummer"} error={errors.street}>
+                <input {...fieldProps('street', errors)} autoComplete="street-address" required={addressRequired} defaultValue={address?.street} />
+              </Field>
+              <div className="create-trade__row">
+                <Field id="zip" label={addressRequired ? "PLZ *" : "PLZ"} error={errors.zip}>
+                  <input {...fieldProps('zip', errors)} autoComplete="postal-code" required={addressRequired} defaultValue={address?.zip} />
+                </Field>
+                <Field id="city" label={addressRequired ? "Ort *" : "Ort"} error={errors.city}>
+                  <input {...fieldProps('city', errors)} autoComplete="address-level2" required={addressRequired} defaultValue={address?.city} />
+                </Field>
+              </div>
+            </div>}
+            <Field id="budget" label="Budget *" error={errors.budget}>
+              <input {...fieldProps('budget', errors)} required inputMode="decimal" defaultValue={initialTrade?.budget_chf} placeholder="CHF" />
+            </Field>
+            <details className="create-trade__details">
+              <summary>
+                <span className="text-body-strong">Weitere Angaben (optional)</span>
+                <Plus aria-hidden />
+              </summary>
+              <fieldset className="create-trade__options" disabled={selectedMethods === null}>
+                <legend className="text-label">Akzeptierte Zahlungsarten</legend>
+                <p className="text-caption text-secondary">Vorauswahl aus deinem Profil. Für diesen Trade kannst du sie anpassen.</p>
+                <div className="create-trade__chips">
+                  {paymentOptions.map(({ value, label }, index) => (
+                    <label className="text-body" key={value}>
+                      <input
+                        id={index === 0 ? 'payment' : undefined}
+                        type="checkbox"
+                        name="payment"
+                        value={value}
+                        checked={selectedMethods?.includes(value) ?? false}
+                        onChange={(event) => setSelectedMethods((current) => event.target.checked
+                          ? [...(current ?? []), value]
+                          : (current ?? []).filter((method) => method !== value))}
+                      /> {label}
+                    </label>
                   ))}
                 </div>
-              </>}
-            </div>
-          </details>
-          <details className="create-trade__details">
-            <summary>
-              <Camera aria-hidden />
-              <span><span className="text-body-strong">Fotos und Details</span><span className="text-body text-secondary">Optional: Beschreibung und bis zu 5 Fotos</span></span>
-              <Plus aria-hidden />
-            </summary>
-            <label className="field text-label">
-              Beschreibung
-              <textarea name="description" defaultValue={initialTrade?.description ?? undefined} placeholder="Z. B. Bitte bring eine Leiter mit." className="input text-body" rows={3} />
-            </label>
-            <Field id="photos" label="Fotos" error={errors.photos}>
-              <input {...fieldProps('photos', errors)} type="file" accept="image/jpeg,image/png,image/webp" multiple />
-            </Field>
-          </details>
-          {message && <p className="text-body" role="alert">{message}</p>}
-        </fieldset>
-        <ActionBar>
-          <Button type="submit" disabled={busy || selectedMethods === null}>
-            {busy ? 'Wird gespeichert …' : selectedMethods === null ? 'Zahlungsarten werden geladen …' : addressPending ? 'Adresse erneut speichern' : editing ? 'Änderungen speichern' : 'Trade veröffentlichen'}
-          </Button>
-        </ActionBar>
-      </form>
-      <BottomSheet open={timeField !== null} title={timeField === 'when' ? (span ? 'Startzeit (optional)' : 'Uhrzeit wählen') : 'Endzeit (optional)'} onClose={() => setTimeField(null)}>
-        <label className="field text-label create-trade__time-field">
-          Uhrzeit
-          <input className="input text-body" type="time" ref={timeInput} defaultValue={timeField === 'when' ? fromTime : untilTime} />
-        </label>
-        <Button type="button" onClick={() => saveTime(timeInput.current?.value ?? '')}>Uhrzeit übernehmen</Button>
-        {span && <Button type="button" variant="text" onClick={() => saveTime('')}>Ohne Uhrzeit</Button>}
-      </BottomSheet>
-    </main>
+                {errors.payment && <p className="create-trade__error text-body">{errors.payment}</p>}
+              </fieldset>
+              <div className="field">
+                <label className="text-label" htmlFor="trade-tag">Stichwörter</label>
+                <div className="create-trade__row">
+                  <input id="trade-tag" className="input text-body" value={tag} maxLength={40} placeholder="Z. B. IKEA" onChange={(event) => setTag(event.target.value)} onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault()
+                      addTag(tag)
+                    }
+                  }} />
+                  <Button type="button" variant="secondary" disabled={!tag.trim()} onClick={() => addTag(tag)}>Hinzufügen</Button>
+                </div>
+                {tags.length > 0 && <>
+                  <p className="text-label" id="selected-tags">Ausgewählt</p>
+                  <div className="create-trade__chips create-trade__chips--selected" role="group" aria-labelledby="selected-tags">
+                    {tags.map((value) => <button key={value} className="text-label" type="button" aria-label={value + ' entfernen'} onClick={() => setTags(tags.filter((item) => item !== value))}>{value} ×</button>)}
+                  </div>
+                </>}
+                {availableSuggestions.length > 0 && <>
+                  <p className="text-label" id="suggested-tags">Vorschläge</p>
+                  <div className="create-trade__chips create-trade__chips--suggested" role="group" aria-labelledby="suggested-tags">
+                    {availableSuggestions.map((value) => (
+                      <button className="text-label" key={value} type="button" onClick={() => addTag(value)}>+ {value}</button>
+                    ))}
+                  </div>
+                </>}
+              </div>
+            </details>
+            <details className="create-trade__details">
+              <summary>
+                <Camera aria-hidden />
+                <span><span className="text-body-strong">Fotos und Details</span><span className="text-body text-secondary">Optional: Beschreibung und bis zu 5 Fotos</span></span>
+                <Plus aria-hidden />
+              </summary>
+              <label className="field text-label">
+                Beschreibung
+                <textarea name="description" defaultValue={initialTrade?.description ?? undefined} placeholder="Z. B. Bitte bring eine Leiter mit." className="input text-body" rows={3} />
+              </label>
+              <Field id="photos" label="Fotos" error={errors.photos}>
+                <input {...fieldProps('photos', errors)} type="file" accept="image/jpeg,image/png,image/webp" multiple />
+              </Field>
+            </details>
+            {message && <p className="text-body" role="alert">{message}</p>}
+          </fieldset>
+          <ActionBar>
+            <Button type="submit" disabled={busy || selectedMethods === null}>
+              {busy ? 'Wird gespeichert …' : selectedMethods === null ? 'Zahlungsarten werden geladen …' : addressPending ? 'Adresse erneut speichern' : editing ? 'Änderungen speichern' : 'Trade veröffentlichen'}
+            </Button>
+          </ActionBar>
+        </form>
+        <BottomSheet open={timeField !== null} title={timeField === 'when' ? (span ? 'Startzeit (optional)' : 'Uhrzeit wählen') : 'Endzeit (optional)'} onClose={() => setTimeField(null)}>
+          <label className="field text-label create-trade__time-field">
+            Uhrzeit
+            <input className="input text-body" type="time" ref={timeInput} defaultValue={timeField === 'when' ? fromTime : untilTime} />
+          </label>
+          <Button type="button" onClick={() => saveTime(timeInput.current?.value ?? '')}>Uhrzeit übernehmen</Button>
+          {span && <Button type="button" variant="text" onClick={() => saveTime('')}>Ohne Uhrzeit</Button>}
+        </BottomSheet>
+        </main>
+    </>
   )
 }
 
